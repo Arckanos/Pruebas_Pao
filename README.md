@@ -29,6 +29,19 @@ El proyecto sigue una separación clara de responsabilidades:
 ## Requisitos y ejecución
 
 - Flutter SDK (canal stable).
-- Ejecutar `flutter pub get` para instalar dependencias.
-- Ejecutar `flutter pub run build_runner build` si se modifican los modelos.
 - Los tests unitarios de la lógica se encuentran en la carpeta `test/`.
+
+### Automatización (Scripts)
+
+Se han incluido scripts para facilitar la instalación y compilación:
+
+#### En Linux:
+1.  Otorgar permisos: `chmod +x install.sh build.sh`
+2.  Instalar y configurar: `./install.sh`
+3.  Compilar APK: `./build.sh`
+
+#### En Windows:
+1.  Instalar y configurar: `install.bat`
+2.  Compilar APK: `build.bat`
+
+Los scripts de instalación verifican la presencia de Flutter, descargan dependencias, generan los modelos de datos y ejecutan los tests unitarios.

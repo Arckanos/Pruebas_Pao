@@ -15,73 +15,111 @@ class ExcelExporter {
 
     // 1. Personas
     Sheet personasSheet = excel['Personas'];
-    personasSheet.appendRow(['Nombre']);
+    personasSheet.appendRow([TextCellValue('Nombre')]);
     for (var person in group.members) {
-      personasSheet.appendRow([person.name]);
+      personasSheet.appendRow([TextCellValue(person.name)]);
     }
 
     // 2. Compras
     Sheet comprasSheet = excel['Compras'];
-    comprasSheet.appendRow(['ID', 'Descripción', 'Total', 'Fecha']);
+    comprasSheet.appendRow([
+      TextCellValue('ID'),
+      TextCellValue('Descripción'),
+      TextCellValue('Total'),
+      TextCellValue('Fecha')
+    ]);
     final dateFormat = DateFormat('yyyy-MM-dd HH:mm');
     for (var purchase in group.purchases) {
       comprasSheet.appendRow([
-        purchase.id,
-        purchase.description,
-        purchase.totalAmount,
-        dateFormat.format(purchase.date),
+        TextCellValue(purchase.id),
+        TextCellValue(purchase.description),
+        IntCellValue(purchase.totalAmount),
+        TextCellValue(dateFormat.format(purchase.date)),
       ]);
     }
 
     // 3. Ítems
     Sheet itemsSheet = excel['Ítems'];
-    itemsSheet.appendRow(['CompraID', 'Descripción', 'Monto']);
+    itemsSheet.appendRow([
+      TextCellValue('CompraID'),
+      TextCellValue('Descripción'),
+      TextCellValue('Monto')
+    ]);
     for (var purchase in group.purchases) {
       for (var item in purchase.items) {
-        itemsSheet.appendRow([purchase.id, item.description, item.price]);
+        itemsSheet.appendRow([
+          TextCellValue(purchase.id),
+          TextCellValue(item.description),
+          IntCellValue(item.price)
+        ]);
       }
     }
 
     // 4. Pagadores
     Sheet pagadoresSheet = excel['Pagadores'];
-    pagadoresSheet.appendRow(['CompraID', 'Persona', 'Monto']);
+    pagadoresSheet.appendRow([
+      TextCellValue('CompraID'),
+      TextCellValue('Persona'),
+      TextCellValue('Monto')
+    ]);
     for (var purchase in group.purchases) {
       for (var payer in purchase.payers) {
         final personName = group.members.firstWhere((m) => m.id == payer.personId).name;
-        pagadoresSheet.appendRow([purchase.id, personName, payer.amount]);
+        pagadoresSheet.appendRow([
+          TextCellValue(purchase.id),
+          TextCellValue(personName),
+          IntCellValue(payer.amount)
+        ]);
       }
     }
 
     // 5. Consumidores
     Sheet consumidoresSheet = excel['Consumidores'];
-    consumidoresSheet.appendRow(['CompraID', 'Persona']);
+    consumidoresSheet.appendRow([
+      TextCellValue('CompraID'),
+      TextCellValue('Persona')
+    ]);
     for (var purchase in group.purchases) {
       for (var consumerId in purchase.consumerIds) {
         final personName = group.members.firstWhere((m) => m.id == consumerId).name;
-        consumidoresSheet.appendRow([purchase.id, personName]);
+        consumidoresSheet.appendRow([
+          TextCellValue(purchase.id),
+          TextCellValue(personName)
+        ]);
       }
     }
 
     // 6. Pagos (Transferencias)
     Sheet pagosSheet = excel['Pagos'];
-    pagosSheet.appendRow(['De', 'A', 'Monto', 'Fecha']);
+    pagosSheet.appendRow([
+      TextCellValue('De'),
+      TextCellValue('A'),
+      TextCellValue('Monto'),
+      TextCellValue('Fecha')
+    ]);
     for (var payment in group.payments) {
       final fromName = group.members.firstWhere((m) => m.id == payment.fromPersonId).name;
       final toName = group.members.firstWhere((m) => m.id == payment.toPersonId).name;
       pagosSheet.appendRow([
-        fromName,
-        toName,
-        payment.amount,
-        dateFormat.format(payment.date),
+        TextCellValue(fromName),
+        TextCellValue(toName),
+        IntCellValue(payment.amount),
+        TextCellValue(dateFormat.format(payment.date)),
       ]);
     }
 
     // 7. Balances Finales
     Sheet balancesSheet = excel['Balances'];
-    balancesSheet.appendRow(['Persona', 'Balance Final']);
+    balancesSheet.appendRow([
+      TextCellValue('Persona'),
+      TextCellValue('Balance Final')
+    ]);
     final balances = BalanceCalculator.calculateBalances(group);
     for (var person in group.members) {
-      balancesSheet.appendRow([person.name, balances[person.id]]);
+      balancesSheet.appendRow([
+        TextCellValue(person.name),
+        IntCellValue(balances[person.id] ?? 0)
+      ]);
     }
 
     // Save and Share
